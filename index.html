@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MediMate</title>
+<meta name="claude:search" content="MediMate is a medication reminder app that works like an alarm clock. Users add medicines, set times and repeat days, mark doses taken or snoozed, and review history. A Smart Pod screen simulates syncing the schedule over Bluetooth, with a clearly labelled demo mode. Navy and sky blue, large readable text for elderly users.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--card:#F3F8FD;--line:#D9E6F3;--text:#0B1B33;--mut:#566883;--pri:#0B2A5B;--onpri:#fff;--sky:#4FB3F6;--skyl:#E3F2FD;--ok:#1E8E5A;--warn:#B7791F;--bad:#C0392B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1424;--card:#13223A;--line:#233A5C;--text:#EAF2FF;--mut:#9DB2CF;--pri:#6CC2FA;--onpri:#06223F;--skyl:#16314F;--ok:#5FD39B;--warn:#E8B75A;--bad:#FF8A7A}}
+:root[data-theme="dark"]{--bg:#0A1424;--card:#13223A;--line:#233A5C;--text:#EAF2FF;--mut:#9DB2CF;--pri:#6CC2FA;--onpri:#06223F;--skyl:#16314F;--ok:#5FD39B;--warn:#E8B75A;--bad:#FF8A7A}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding:18px 18px 24px}
+h1{font-size:28px;margin:0 0 4px;color:var(--pri)}h2{font-size:21px;margin:22px 0 10px}
+.tag{color:var(--mut);font-size:15px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px}.sp{flex:1;min-width:0}
+.big{font-size:30px;font-weight:700;color:var(--pri)}.mut{color:var(--mut);font-size:16px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-weight:700;background:var(--pri);color:var(--onpri);cursor:pointer;margin-top:10px;min-height:56px}
+.btn.sec{background:var(--skyl);color:var(--pri)}.btn.bad{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+.btn:disabled{opacity:.45}
+.chip{display:inline-block;padding:6px 12px;border-radius:99px;font-size:15px;font-weight:600;background:var(--skyl);color:var(--pri)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad2{color:var(--bad)}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;padding:10px 0 8px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}
+nav button b{display:block;font-size:24px;font-weight:400}nav button.on{color:var(--pri);font-weight:700}
+.sw{width:58px;height:34px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none;cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.15s}
+.sw[aria-checked=true]{background:var(--sky)}.sw[aria-checked=true]::after{left:28px}
+input,select{width:100%;font:inherit;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--text);min-height:54px}
+input[type=time]{font-size:40px;text-align:center;font-weight:700;color:var(--pri)}
+label{display:block;font-weight:700;margin:16px 0 6px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{flex:1;min-width:70px;padding:12px 6px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;cursor:pointer;text-align:center}
+.opt.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.fab{position:sticky;bottom:0}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:var(--sky);transition:width .2s}
+.demo{background:#FFF4D6;color:#6B4B00;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600;margin-bottom:12px}
+.err{color:var(--bad);font-weight:600;margin-top:6px}
+.ring{position:fixed;inset:0;background:var(--pri);color:var(--onpri);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;z-index:9}
+.ring .t{font-size:56px;font-weight:800}.ring .n{font-size:34px;font-weight:700;margin:8px 0}
+.ring .btn{max-width:360px;background:#fff;color:#0B2A5B}.ring .btn.sec{background:rgba(255,255,255,.2);color:#fff}
+.pulse{font-size:64px;animation:p 1s infinite}@keyframes p{50%{transform:scale(1.15)}}
+.back{background:none;border:0;color:var(--pri);font:inherit;font-weight:700;padding:0 0 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"><main id="main"></main><nav id="nav"></nav></div>
+<div id="ringbox"></div>
+<script>
+const SVC="6d6d0001-7a1b-4c5d-8e9f-0a1b2c3d4e5f",CHR="6d6d0002-7a1b-4c5d-8e9f-0a1b2c3d4e5f";
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],PER={morning:["☀️","Morning","08:00"],afternoon:["🌤️","Afternoon","13:00"],night:["🌙","Night","21:00"]};
+const pad=n=>String(n).padStart(2,"0"),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const fmt=t=>{const[h,m]=t.split(":").map(Number);return((h%12)||12)+":"+pad(m)+" "+(h<12?"AM":"PM")};
+const fdt=ts=>new Date(ts).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"});
+const dtxt=d=>d.length===7?"Every day":d.map(i=>DN[i]).join(", ");
+const byT=(a,b)=>a.time.localeCompare(b.time),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ALL=[0,1,2,3,4,5,6];
+function def(){return{meds:[],hist:[],set:{snooze:10,sound:"chime",notif:true,vib:true,auto:true},pod:{demo:true,conn:false,name:"",last:null,synced:0},fired:{},snz:[],v:1}}
+let S;try{S=JSON.parse(localStorage.getItem("mm")||"null")}catch(e){}S=S||def();if(!S.v){const sd=["1 tablet with breakfast","1 capsule after lunch","1 tablet at bedtime"];S.meds=S.meds.filter(m=>!sd.includes(m.dose));S.v=1;try{localStorage.setItem("mm",JSON.stringify(S))}catch(e){}}
+const save=()=>{try{localStorage.setItem("mm",JSON.stringify(S))}catch(e){}};
+let tab="home",draft=null,hv="day",confirmDel=false,confirmReset=false,ring=null,rt=null,podDev=null;
+let pod={scanning:false,found:[],busy:false,pct:0,ok:false,err:"",msg:""};
+let ac=null;
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const f={chime:[880,1175],beep:[1000,1000],gentle:[523,659]}[S.set.sound]||[880];f.forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.3;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.start(t);o.stop(t+.3)})}catch(e){}
+if(S.set.vib&&navigator.vibrate)navigator.vibrate([300,150,300])}
+function log(m,time,status){S.hist.push({id:uid(),medId:m.id,name:m.name,dose:m.dose,time,date:dstr(new Date()),status,ts:Date.now()})}
+function startRing(m,time){if(ring)return;ring={m,time};beep();rt=setInterval(beep,2500);
+try{if(S.set.notif&&"Notification"in window&&Notification.permission==="granted")new Notification("MediMate: "+m.name,{body:m.dose+" · "+fmt(time)})}catch(e){}render()}
+function endRing(st){clearInterval(rt);const{m,time}=ring;if(m.preview){ring=null;return render()}
+log(m,time,st);if(st==="snoozed")S.snz.push({medId:m.id,time,until:Date.now()+S.set.snooze*60000});ring=null;save();render()}
+function tick(){const n=new Date(),hm=pad(n.getHours())+":"+pad(n.getMinutes()),d=dstr(n);
+for(const k in S.fired)if(!k.includes(d))delete S.fired[k];
+if(!ring){for(const m of S.meds){const k=m.id+d+m.time;if(m.on&&m.days.includes(n.getDay())&&m.time===hm&&!S.fired[k]){S.fired[k]=1;save();return startRing(m,m.time)}}
+const i=S.snz.findIndex(z=>z.until<=Date.now());if(i>=0){const z=S.snz.splice(i,1)[0],m=S.meds.find(x=>x.id===z.medId);save();if(m)startRing(m,z.time)}}}
+setInterval(tick,5000);tick();
+function nextRem(){const n=new Date();let best=null;
+for(let o=0;o<8;o++){const d=new Date(n);d.setDate(n.getDate()+o);for(const m of S.meds){if(!m.on||!m.days.includes(d.getDay()))continue;const[h,mi]=m.time.split(":").map(Number);const t=new Date(d);t.setHours(h,mi,0,0);if(t>n&&(!best||t<best.t))best={m,t}}if(best)break}return best}
+function status(m,date){const r=S.hist.filter(x=>x.medId===m.id&&x.date===date&&x.status!=="snoozed");return r.length?r[r.length-1].status:null}
+const sw=(on,a,x="")=>`<button class="sw" role="switch" aria-checked="${!!on}" data-a="${a}" ${x}></button>`;
+const podTxt=()=>S.pod.conn?(S.pod.demo?"Pod: demo connected":"Pod connected"):"Pod not connected";
+function home(){const n=new Date(),h=n.getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",d=dstr(n);
+const td=S.meds.filter(m=>m.days.includes(n.getDay())).sort(byT),nx=nextRem();
+const nxd=nx?(dstr(nx.t)===d?"Today":nx.t.toLocaleDateString([],{weekday:"long"})):"";
+return`<h1>${g}</h1><p class="tag">Your Medicines. Your Schedule. Always with You.</p>
+<div class="row" style="margin-bottom:12px"><span class="chip">${S.pod.conn?"🟢":"⚪"} ${podTxt()}</span></div>
+<div class="card" style="background:var(--pri);color:var(--onpri)"><div style="opacity:.85;font-size:16px">Next reminder</div>${nx?`<div class="big" style="color:inherit">${fmt(pad(nx.t.getHours())+":"+pad(nx.t.getMinutes()))}</div><div style="font-size:20px;font-weight:600">${esc(nx.m.name)}</div><div style="opacity:.85">${nxd} · ${esc(nx.m.dose)}</div>`:`<div style="font-size:20px;margin-top:6px">No upcoming reminders</div>`}</div>
+<button class="btn" data-a="new">＋ Add Medicine</button>
+<h2>Today’s schedule</h2>${td.length?td.map(m=>{const s=status(m,d),late=m.time<pad(n.getHours())+":"+pad(n.getMinutes());
+const lab=s==="taken"?'<span class="ok">✓ Taken</span>':s==="skipped"?'<span class="warn">Skipped</span>':late?'<span class="bad2">Not recorded</span>':'<span class="mut">Upcoming</span>';
+return`<div class="card row"><div class="big" style="font-size:22px;width:92px">${fmt(m.time)}</div><div class="sp"><b>${esc(m.name)}</b><div class="mut">${esc(m.dose)}</div></div><div>${lab}</div></div>`}).join(""):`<div class="card mut">Nothing scheduled today.</div>`}
+<h2>Active alarms</h2>${S.meds.length?S.meds.slice().sort(byT).map(m=>`<div class="card row"><div class="sp" data-a="edit" data-id="${m.id}" style="cursor:pointer"><div class="big" style="font-size:26px">${fmt(m.time)}</div><div><b>${PER[m.period][0]} ${esc(m.name)}</b></div><div class="mut">${dtxt(m.days)}</div></div>${sw(m.on,"tog",`data-id="${m.id}"`)}</div>`).join(""):`<div class="card mut">No alarms yet. Tap “Add Medicine”.</div>`}`}
+function form(){const f=draft;return`<button class="back" data-a="cancel">‹ Back</button><h1>${f.id?"Edit Medicine":"Add Medicine"}</h1>
+<label>Medicine name</label><input id="f-name" value="${esc(f.name)}" placeholder="Medicine name" autocomplete="off">${f.err?`<div class="err">${f.err}</div>`:""}
+<label>Dosage instructions</label><input id="f-dose" value="${esc(f.dose)}" placeholder="Dosage instructions">
+<label>Time of day</label><div class="opts">${Object.keys(PER).map(k=>`<button class="opt ${f.period===k?"on":""}" data-a="per" data-k="${k}">${PER[k][0]}<br>${PER[k][1]}</button>`).join("")}</div>
+<label>Reminder time</label><input type="time" id="f-time" value="${f.time}">
+<label>Repeat</label><div class="opts"><button class="opt ${f.days.length===7?"on":""}" data-a="daily" style="flex-basis:100%">Every day</button>${DN.map((x,i)=>`<button class="opt ${f.days.includes(i)?"on":""}" data-a="day" data-i="${i}" style="min-width:56px">${x}</button>`).join("")}</div>
+<div class="row" style="margin-top:18px"><b class="sp">Reminder enabled</b>${sw(f.on,"fon")}</div>
+<button class="btn" data-a="savemed">Save reminder</button>
+${f.id?`<button class="btn bad" data-a="delmed">${confirmDel?"Tap again to confirm delete":"Delete reminder"}</button>`:""}`}
+function payload(){const ms=S.meds.filter(m=>m.on),b=[0x4D,0x4D,1,ms.length],e=Math.floor(Date.now()/1000);
+for(let i=3;i>=0;i--)b.push((e>>(i*8))&255);
+ms.forEach((m,i)=>{const[h,mi]=m.time.split(":").map(Number);b.push(i,h,mi,m.days.reduce((a,d)=>a|(1<<d),0))});
+b.push(b.reduce((a,x)=>a^x,0));return{bytes:new Uint8Array(b),count:ms.length}}
+function podView(){const p=S.pod;return`<h1>Smart Pod</h1><p class="tag">Your detachable MediMate pod</p>
+<div class="card" style="background:var(--skyl)"><b>Take your schedule anywhere.</b><div class="mut" style="color:var(--text);margin-top:4px">Once synced, the pod stores your schedule, keeps its own clock and battery, and vibrates and flashes its LED at each time. It works on its own while your phone stays at home.</div></div>
+<div class="row" style="margin-bottom:12px">${["Demo Mode","Real Bluetooth"].map((t,i)=>`<button class="opt ${(i===0)===p.demo?"on":""}" data-a="mode" data-v="${i}">${t}</button>`).join("")}</div>
+${p.demo?`<div class="demo">DEMONSTRATION — simulated pod. This is not a real Bluetooth connection.</div>`:`<div class="demo" style="background:var(--skyl);color:var(--text)">Real Bluetooth uses Web Bluetooth (Chrome on Android). Pod firmware isn’t available yet, so sync is a placeholder and will report this honestly.</div>`}
+<div class="card"><div class="row"><div class="sp"><b>${p.conn?esc(p.name):"No pod connected"}</b><div class="mut">${p.conn?(p.demo?"Connected (simulated)":"Connected via Bluetooth"):"Search to find nearby pods"}</div></div><span style="font-size:28px">${p.conn?"🟢":"⚪"}</span></div>
+${p.conn?`<button class="btn bad" data-a="disc">Disconnect</button>`:`<button class="btn" data-a="scan" ${pod.scanning?"disabled":""}>${pod.scanning?"Searching…":(p.demo?"Search for demo pods":"Search for nearby MediMate pods")}</button>`}
+${pod.found.map((f,i)=>`<div class="card row" style="margin:10px 0 0"><div class="sp"><b>${esc(f.name)}</b><div class="mut">Signal: strong · simulated</div></div><button class="btn sec" style="width:auto;margin:0;padding:10px 16px;min-height:44px" data-a="conn" data-i="${i}">Connect</button></div>`).join("")}
+${pod.msg?`<div class="mut" style="margin-top:8px">${esc(pod.msg)}</div>`:""}</div>
+<div class="card"><b>Sync reminder schedule</b><div class="mut">${S.meds.filter(m=>m.on).length} active reminder(s) will be sent${p.demo?" (simulated)":""}.</div>
+<button class="btn" data-a="sync" ${!p.conn||pod.busy?"disabled":""}>${pod.busy?"Syncing…":"Sync Reminder Schedule"}</button>
+${pod.busy||pod.ok?`<div class="bar"><i style="width:${pod.pct}%"></i></div><div class="mut">${pod.busy?pod.pct+"% transferred":""}</div>`:""}
+${pod.ok&&!pod.busy?`<div class="ok" style="font-weight:700;margin-top:6px">✓ Successfully synced${p.demo?" (demo)":""}</div>`:""}
+${pod.err?`<div class="err">${esc(pod.err)}</div>`:""}
+<div class="mut" style="margin-top:8px">Last synchronization: ${p.last?fdt(p.last)+(p.demo?" (demo)":""):"Never"}</div></div>`}
+function podLeftReal(){return}
+function hist(){const n=new Date(),d=dstr(n);let rows;
+if(hv==="day"){rows=S.hist.filter(x=>x.date===d).map(x=>({...x}));
+const hm=pad(n.getHours())+":"+pad(n.getMinutes());
+S.meds.filter(m=>m.on&&m.days.includes(n.getDay())&&m.time<hm&&!S.hist.some(x=>x.medId===m.id&&x.date===d&&x.status!=="snoozed")).forEach(m=>rows.push({name:m.name,dose:m.dose,time:m.time,status:"missed",ts:0}));
+rows.sort((a,b)=>a.time.localeCompare(b.time))}
+else{const lim=Date.now()-7*864e5;rows=S.hist.filter(x=>x.ts>=lim).sort((a,b)=>b.ts-a.ts)}
+const c=s=>rows.filter(x=>x.status===s).length;
+const lab={taken:'<span class="ok">✓ Taken</span>',snoozed:'<span class="warn">⏰ Snoozed</span>',skipped:'<span class="warn">Skipped</span>',missed:'<span class="bad2">Not recorded</span>'};
+let last="";
+return`<h1>History</h1><p class="tag">Your medication record</p>
+<div class="row" style="margin-bottom:12px">${["day","week"].map(v=>`<button class="opt ${hv===v?"on":""}" data-a="hv" data-v="${v}">${v==="day"?"Today":"This week"}</button>`).join("")}</div>
+<div class="row" style="margin-bottom:12px"><div class="card sp" style="text-align:center;margin:0"><div class="big ok">${c("taken")}</div><div class="mut">Taken</div></div><div class="card sp" style="text-align:center;margin:0"><div class="big warn">${c("snoozed")}</div><div class="mut">Snoozed</div></div><div class="card sp" style="text-align:center;margin:0"><div class="big bad2">${c("skipped")}</div><div class="mut">Skipped</div></div></div>
+${rows.length?rows.map(x=>{let hd="";if(hv==="week"&&x.date!==last){last=x.date;hd=`<h2 style="font-size:17px;color:var(--mut)">${new Date(x.date+"T12:00").toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}</h2>`}
+return hd+`<div class="card row"><div class="sp"><b>${esc(x.name)}</b><div class="mut">${fmt(x.time)} · ${esc(x.dose||"")}</div></div><div>${lab[x.status]}</div></div>`}).join(""):`<div class="card mut">No records yet. Doses you mark Taken, Snooze or Skip will appear here.</div>`}`}
+function settings(){const s=S.set,np="Notification"in window?Notification.permission:"unsupported";
+return`<h1>Settings</h1><p class="tag">Make MediMate work for you</p>
+<h2>Notifications</h2><div class="card"><div class="row"><div class="sp"><b>Reminder notifications</b><div class="mut">${np==="granted"?"Allowed":np==="denied"?"Blocked in browser settings":np==="unsupported"?"Not supported here":"Tap to allow"}</div></div>${sw(s.notif,"notif")}</div>
+<div class="row" style="margin-top:14px"><b class="sp">Vibrate on reminder</b>${sw(s.vib,"vib")}</div></div>
+<div class="card"><label style="margin-top:0">Alarm sound</label><select data-a="sound">${[["chime","Chime"],["beep","Beep"],["gentle","Gentle"]].map(([v,t])=>`<option value="${v}" ${s.sound===v?"selected":""}>${t}</option>`).join("")}</select>
+<label>Default snooze</label><select data-a="snz">${[5,10,15,20].map(v=>`<option value="${v}" ${s.snooze===v?"selected":""}>${v} minutes</option>`).join("")}</select>
+<button class="btn sec" data-a="prev">Preview reminder</button></div>
+<h2>Pod connection</h2><div class="card"><div class="row"><b class="sp">Reconnect automatically</b>${sw(s.auto,"auto")}</div>
+<div class="row" style="margin-top:14px"><b class="sp">Demo mode</b>${sw(S.pod.demo,"demo")}</div>
+${S.pod.name?`<button class="btn sec" data-a="forget">Forget “${esc(S.pod.name)}”</button>`:""}</div>
+<h2>App information</h2><div class="card"><b>MediMate 1.0 (prototype)</b><div class="mut">Your Medicines. Your Schedule. Always with You.<br>Data is stored on this device. Reminders ring while the app is open; background delivery depends on your device and the installed app version.</div>
+<button class="btn bad" data-a="reset">${confirmReset?"Tap again to erase all data":"Reset all data"}</button></div>`}
+function render(){const m=document.getElementById("main"),y=m.scrollTop;
+m.innerHTML=draft?form():{home,pod:podView,history:hist,settings}[tab]();m.scrollTop=draft?y:y;
+document.getElementById("nav").innerHTML=[["home","🏠","Home"],["pod","📶","Pod"],["history","🕘","History"],["settings","⚙️","Settings"]].map(([k,i,t])=>`<button class="${tab===k&&!draft?"on":""}" data-a="tab" data-k="${k}"><b>${i}</b>${t}</button>`).join("");
+document.getElementById("ringbox").innerHTML=ring?`<div class="ring"><div class="pulse">💊</div><div class="mut" style="color:#fff">Time for your medicine</div><div class="n">${esc(ring.m.name)}</div><div class="t">${fmt(ring.time)}</div><div style="opacity:.9;margin-bottom:24px">${esc(ring.m.dose)}</div>
+<button class="btn" data-a="r-taken">✓ Taken</button><button class="btn sec" data-a="r-snooze">Snooze ${S.set.snooze} min</button>${ring.m.preview?"":`<button class="btn sec" data-a="r-skip" style="background:none;text-decoration:underline">Skip this dose</button>`}</div>`:""}
+function syncDraft(){if(!draft)return;const g=id=>document.getElementById(id);if(g("f-name"))draft.name=g("f-name").value;if(g("f-dose"))draft.dose=g("f-dose").value;if(g("f-time"))draft.time=g("f-time").value||draft.time}
+async function realScan(){pod.msg="";if(!navigator.bluetooth){pod.msg="Bluetooth isn’t available in this browser or view. Use Chrome on Android, or switch to Demo Mode.";return render()}
+try{const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"MediMate"}],optionalServices:[SVC]});podDev=d;await d.gatt.connect();S.pod.conn=true;S.pod.name=d.name||"MediMate Pod";save()}catch(e){pod.msg="No pod connected: "+(e.message||e)}render()}
+async function doSync(){const p=payload();pod={...pod,busy:true,pct:0,ok:false,err:"",msg:""};render();
+if(S.pod.demo){for(let i=1;i<=10;i++){await sleep(240);pod.pct=i*10;render()}S.pod.last=Date.now();S.pod.synced=p.count;pod.ok=true}
+else{try{const srv=await podDev.gatt.getPrimaryService(SVC),ch=await srv.getCharacteristic(CHR);for(let i=0;i<p.bytes.length;i+=20){await ch.writeValueWithResponse(p.bytes.slice(i,i+20));pod.pct=Math.min(100,Math.round((i+20)/p.bytes.length*100));render()}S.pod.last=Date.now();S.pod.synced=p.count;pod.ok=true}
+catch(e){pod.err="Not synced. The schedule is ready ("+p.bytes.length+" bytes) but no compatible pod firmware responded."}}
+pod.busy=false;save();render()}
+document.addEventListener("input",syncDraft);
+document.addEventListener("change",e=>{const a=e.target.dataset.a;if(a==="sound"){S.set.sound=e.target.value;beep()}if(a==="snz")S.set.snooze=+e.target.value;save()});
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-a]");if(!t||t.tagName==="SELECT")return;const a=t.dataset.a,D=t.dataset;syncDraft();
+if(a!=="delmed")confirmDel=false;if(a!=="reset")confirmReset=false;
+if(a==="tab"){tab=D.k;draft=null}
+else if(a==="new"){draft={id:null,name:"",dose:"",time:"08:00",period:"morning",days:ALL.slice(),on:true,err:""}}
+else if(a==="edit"){draft={...S.meds.find(m=>m.id===D.id),days:S.meds.find(m=>m.id===D.id).days.slice(),err:""}}
+else if(a==="cancel")draft=null;
+else if(a==="per"){draft.period=D.k;draft.time=PER[D.k][2]}
+else if(a==="daily")draft.days=ALL.slice();
+else if(a==="day"){const i=+D.i;draft.days=draft.days.includes(i)?draft.days.filter(x=>x!==i):[...draft.days,i].sort();if(!draft.days.length)draft.days=[i]}
+else if(a==="fon")draft.on=!draft.on;
+else if(a==="savemed"){if(!draft.name.trim()){draft.err="Please enter the medicine name.";return render()}const{err,...m}=draft;m.name=m.name.trim();if(m.id)S.meds=S.meds.map(x=>x.id===m.id?m:x);else{m.id=uid();S.meds.push(m)}save();draft=null}
+else if(a==="delmed"){if(!confirmDel){confirmDel=true}else{S.meds=S.meds.filter(m=>m.id!==draft.id);save();draft=null;confirmDel=false}}
+else if(a==="tog"){const m=S.meds.find(x=>x.id===D.id);m.on=!m.on;save()}
+else if(a==="hv")hv=D.v;
+else if(a==="r-taken")return endRing("taken");else if(a==="r-snooze")return endRing("snoozed");else if(a==="r-skip")return endRing("skipped");
+else if(a==="mode"){S.pod.demo=D.v==="0";S.pod.conn=false;pod={scanning:false,found:[],busy:false,pct:0,ok:false,err:"",msg:""};save()}
+else if(a==="scan"){if(S.pod.demo){pod.scanning=true;pod.found=[];render();await sleep(1500);pod.scanning=false;pod.found=[{name:"MediMate Pod (Demo)"}]}else{return realScan()}}
+else if(a==="conn"){S.pod.conn=true;S.pod.name=pod.found[+D.i].name;pod.found=[];save()}
+else if(a==="disc"){try{podDev&&podDev.gatt.connected&&podDev.gatt.disconnect()}catch(x){}S.pod.conn=false;pod.ok=false;save()}
+else if(a==="sync")return doSync();
+else if(a==="notif"){S.set.notif=!S.set.notif;if(S.set.notif&&"Notification"in window&&Notification.permission==="default")try{await Notification.requestPermission()}catch(x){}save()}
+else if(a==="vib"){S.set.vib=!S.set.vib;save()}else if(a==="auto"){S.set.auto=!S.set.auto;save()}
+else if(a==="demo"){S.pod.demo=!S.pod.demo;S.pod.conn=false;save()}
+else if(a==="forget"){S.pod.name="";S.pod.conn=false;save()}
+else if(a==="prev"){startRing({id:"p",name:"Sample medicine",dose:"1 tablet with water",preview:true},pad(new Date().getHours())+":"+pad(new Date().getMinutes()));return}
+else if(a==="reset"){if(!confirmReset){confirmReset=true}else{S=def();save();confirmReset=false}}
+render()});
+render();
+</script>
+</body>
+</html>
